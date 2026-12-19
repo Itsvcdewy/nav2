@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Open in Naver Map</title><style>
+body{font:17px/1.4 system-ui,sans-serif;margin:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px;box-sizing:border-box;text-align:center;color:#222;background:#fff}
+h1{font-size:24px;margin:0 0 8px;overflow-wrap:anywhere}a{display:block;padding:20px;border-radius:32px;border:2px solid #15803d;color:#15803d;font-weight:600;text-decoration:none}#n{background:#15803d;color:#fff;font-size:20px}</style></head>
+<body><h1 id="t">No destination in this link</h1><a id="n" hidden>Open in Naver Map</a><a id="k" hidden>Open in KakaoMap</a>
+<script>
+function load(){
+  const p=new URLSearchParams(location.hash.slice(1)),pt=v=>{const m=/^(\d{2}\.\d+),(\d{3}\.\d+)$/.exec(v||"");return m&&{a:m[1],o:m[2]}};
+  const d=pt(p.get("d")),s=pt(p.get("s")),m=p.get("m")||"navigation",e=encodeURIComponent,$=i=>document.getElementById(i);
+  const path={navigation:"navigation",public:"route/public",walk:"route/walk",car:"route/car"}[m];
+  if(!d||!path)return;
+  const dn=p.get("dn")||"Destination",sn=p.get("sn")||"Start";
+  const q=(s?`slat=${s.a}&slng=${s.o}&sname=${e(sn)}&`:"")+`dlat=${d.a}&dlng=${d.o}&dname=${e(dn)}&appname=${e(location.origin+location.pathname)}`;
+  const base=`intent://${path}?${q}#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;`;
+  const c=x=>e(x.replace(/[,/]/g," "));
+  const k=s?`https://map.kakao.com/link/by/${{public:"traffic",walk:"walk",car:"car",navigation:"car"}[m]}/${c(sn)},${s.a},${s.o}/${c(dn)},${d.a},${d.o}`:`https://map.kakao.com/link/to/${c(dn)},${d.a},${d.o}`;
+  $("t").textContent=s?`${sn} → ${dn}`:dn;
+  $("n").href=base+`S.browser_fallback_url=${e(k)};end`;$("k").href=k;$("n").hidden=$("k").hidden=false;
+  if(/Android/.test(navigator.userAgent))location.href=base+"end"; // Chrome may ignore this without a tap; the button covers that
+}
+addEventListener("hashchange",load);load();
+</script></body></html>
